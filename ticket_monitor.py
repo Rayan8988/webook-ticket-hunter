@@ -43,24 +43,23 @@ def fetch(url):
 
 def classify(html):
     text = html.lower()
-    # Remove script/style bodies where generic words could cause false positives.
-    text = re.sub(r"<script\\b[^>]*>.*?</script>", " ", text, flags=re.I | re.S)
-    text = re.sub(r"<style\\b[^>]*>.*?</style>", " ", text, flags=re.I | re.S)
+    text = re.sub(r"<script\b[^>]*>.*?</script>", " ", text, flags=re.I | re.S)
+    text = re.sub(r"<style\b[^>]*>.*?</style>", " ", text, flags=re.I | re.S)
     text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"\\s+", " ", text)
+    text = re.sub(r"\s+", " ", text)
 
     available_patterns = [
-        r"tickets?\\s+available",
-        r"available\\s+timeslots?",
-        r"available\\s+time\\s+slots?",
-        r"select\\s+(?:a\\s+)?time\\s+slot",
-        r"choose\\s+(?:a\\s+)?time\\s+slot",
+        r"tickets?\s+available",
+        r"available\s+timeslots?",
+        r"available\s+time\s+slots?",
+        r"select\s+(?:a\s+)?time\s+slot",
+        r"choose\s+(?:a\s+)?time\s+slot",
     ]
     unavailable_patterns = [
-        r"sold\\s+out",
-        r"no\\s+(?:tickets?|timeslots?|time\\s+slots?)\\s+available",
-        r"fully\\s+booked",
-        r"booking\\s+closed",
+        r"sold\s+out",
+        r"no\s+(?:tickets?|timeslots?|time\s+slots?)\s+available",
+        r"fully\s+booked",
+        r"booking\s+closed",
     ]
 
     unavailable = any(re.search(pattern, text) for pattern in unavailable_patterns)
@@ -88,6 +87,10 @@ def write_state(state):
 def main():
     if not TOKEN or not CHAT_ID:
         raise RuntimeError("Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in GitHub Actions secrets first.")
+
+    # A manual run sends a test message so Telegram connectivity can be verified.
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        telegram("✅ تم ربط بوت WeBook مع Telegram بنجاح. سأرسل لك تنبيهًا عند رصد توفر واضح للتذاكر.")
 
     try:
         html, final_url = fetch(EVENT_URL)
