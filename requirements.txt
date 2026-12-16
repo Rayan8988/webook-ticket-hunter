@@ -1,1 +1,1 @@
-# Python standard library only; no third-party packages required.
+playwright==1.58.0\n
